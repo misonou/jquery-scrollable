@@ -1,4 +1,4 @@
-/*! jq-scrollable v1.18.0 | (c) misonou | https://github.com/misonou/jquery-scrollable */
+/*! jq-scrollable v1.18.1 | (c) misonou | https://github.com/misonou/jquery-scrollable */
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
 		module.exports = factory(require("jquery"));
@@ -898,7 +898,7 @@ const $ = jquery__WEBPACK_IMPORTED_MODULE_0__;
                     });
                 }
                 if ($hScrollbar) {
-                    var left = -x / contentSize.width * 100;
+                    var left = (100 - scrollbarSize.x) * (x / minX);
                     if (x > 0) {
                         $hScrollbar.css({
                             width: pc(scrollbarSize.x + left),
@@ -921,7 +921,7 @@ const $ = jquery__WEBPACK_IMPORTED_MODULE_0__;
                     $hScrollbar.parent().css('right', $vScrollbar && minY ? cssInsetXY : cssInset);
                 }
                 if ($vScrollbar) {
-                    var top = -y / contentSize.height * 100;
+                    var top = (100 - scrollbarSize.y) * (y / minY);
                     if (y > 0) {
                         $vScrollbar.css({
                             height: pc(scrollbarSize.y + top),
@@ -1203,7 +1203,7 @@ const $ = jquery__WEBPACK_IMPORTED_MODULE_0__;
                     }
                     var oMinX = minX, oMinY = minY;
                     var style = getComputedStyle($wrapper[0]);
-                    var r0, r1, trailingX = 0, trailingY = 0;
+                    var r0, r1, sx, sy, trailingX = 0, trailingY = 0;
                     if ($content.is(':visible')) {
                         var $clip = $content.parentsUntil($wrapper).filter(function (i, v) {
                             return $(v).css('overflow') !== 'visible';
@@ -1224,9 +1224,13 @@ const $ = jquery__WEBPACK_IMPORTED_MODULE_0__;
                     wrapperSize = $.extend({}, zeroSize, options.getWrapperDimension($wrapper));
                     minX = options.hScroll ? m.min(0, mround(wrapperSize.width - contentSize.width - leadingX - trailingX)) : 0;
                     minY = options.vScroll ? m.min(0, mround(wrapperSize.height - contentSize.height - leadingY - trailingY)) : 0;
+                    sx = 1 + minX / contentSize.width;
+                    sy = 1 + minY / contentSize.height;
                     scrollbarSize = {
-                        x: (1 + minX / contentSize.width) * 100 || 0,
-                        y: (1 + minY / contentSize.height) * 100 || 0
+                        sx: -1 / sx * (1 - leadingX / wrapperSize.width),
+                        sy: -1 / sy * (1 - leadingY / wrapperSize.height),
+                        x: Math.max(sx * 100, Math.min(90, 2000 / wrapperSize.width)) || 0,
+                        y: Math.max(sy * 100, Math.min(90, 2000 / wrapperSize.height)) || 0
                     };
                     if (options.pageDirection === 'x' || options.pageDirection === 'y') {
                         pageDirection = options.pageDirection;
@@ -1405,10 +1409,10 @@ const $ = jquery__WEBPACK_IMPORTED_MODULE_0__;
                     modeY = !modeX && $vScrollbar && minY < 0 && getHit($vScrollbar, 5, point, true);
                     if (modeX === 2) {
                         isDirY = false;
-                        factor = -100 / scrollbarSize.x * (1 - leadingX / wrapperSize.width);
+                        factor = scrollbarSize.sx;
                     } else if (modeY == 2) {
                         isDirY = true;
-                        factor = -100 / scrollbarSize.y * (1 - leadingY / wrapperSize.height);
+                        factor = scrollbarSize.sy;
                     }
                     scrollbarMode = modeX || modeY;
                 }
